@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Strategy Generator | Meta Ads Expert Edition</title>
+    <!-- Bibliotecas Externas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-dark: #121217;
+            --neon-purple: #a855f7;
+            --neon-blue: #3b82f6;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e4e4e7;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .neon-border {
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.1);
+        }
+
+        .neon-text-purple { color: var(--neon-purple); text-shadow: 0 0 8px rgba(168, 85, 247, 0.5); }
+        .neon-text-blue { color: var(--neon-blue); text-shadow: 0 0 8px rgba(59, 130, 246, 0.5); }
+
+        .glass-card {
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: var(--neon-purple);
+            transform: translateY(-2px);
+        }
+
+        input, select, textarea {
+            background: #18181b !important;
+            border: 1px solid #27272a !important;
+            color: white !important;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--neon-blue) !important;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+            outline: none;
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+            transition: all 0.3s;
+        }
+
+        .gradient-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.6s ease-out forwards; }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--neon-purple);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <nav class="border-b border-zinc-800 p-6 flex justify-between items-center glass-card sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
+                <i data-lucide="zap" class="text-white w-5 h-5"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tighter uppercase">MediaBuyer<span class="text-purple-500">AI</span></span>
+        </div>
+        <div class="hidden md:flex gap-6 text-sm font-medium text-zinc-400 uppercase tracking-widest">
+            <span>Market Analysis</span>
+            <span>Funnel Design</span>
+            <span>Scale Plan</span>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto mt-12 px-4">
+        
+        <!-- Formulário de Entrada -->
+        <section id="setup-section" class="animate-fade">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4 bg-gradient-to-r from-white to-zinc-500 bg-clip-text text-transparent">
+                    Configuração do Algoritmo
+                </h2>
+                <p class="text-zinc-400">Insira os dados do ecossistema para gerar o relatório de tráfego.</p>
+            </div>
+
+            <div class="glass-card p-8 rounded-3xl neon-border">
+                <form id="adsForm" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Mesmas perguntas originais, novo estilo -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="package" class="w-4 h-4"></i> Produto ou Serviço
+                        </label>
+                        <input type="text" id="produto" placeholder="Ex: Curso de Inglês" class="w-full p-4 rounded-xl" required>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="dollar-sign" class="w-4 h-4"></i> Preço Médio (Ticket)
+                        </label>
+                        <input type="number" id="preco" placeholder="Ex: 497" class="w-full p-4 rounded-xl" required>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4"></i> Público Alvo
+                        </label>
+                        <input type="text" id="publico" placeholder="Ex: Empresários de 30-50 anos" class="w-full p-4 rounded-xl" required>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4"></i> Objetivo da Campanha
+                        </label>
+                        <select id="objetivo" class="w-full p-4 rounded-xl">
+                            <option value="lead">Gerar Leads (WhatsApp/Formulário)</option>
+                            <option value="venda">Venda Direta (Conversão Site)</option>
+                            <option value="trafego">Tráfego para Perfil/Site</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="wallet" class="w-4 h-4"></i> Orçamento Mensal (R$)
+                        </label>
+                        <input type="number" id="orcamento" placeholder="Ex: 3000" class="w-full p-4 rounded-xl" required>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="award" class="w-4 h-4"></i> Experiência com Anúncios
+                        </label>
+                        <select id="experiencia" class="w-full p-4 rounded-xl">
+                            <option value="iniciante">Nenhuma (Iniciante)</option>
+                            <option value="intermediario">Já anunciei antes</option>
+                            <option value="avancado">Especialista/Agência</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4"></i> Canal Atual de Vendas
+                        </label>
+                        <input type="text" id="canal" placeholder="Ex: WhatsApp, Site Próprio, Direct" class="w-full p-4 rounded-xl" required>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-xs font-bold uppercase text-zinc-500 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i> Principal Dificuldade
+                        </label>
+                        <textarea id="problema" rows="3" placeholder="Ex: Custo por lead muito alto e leads desqualificados." class="w-full p-4 rounded-xl"></textarea>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit" id="btnSubmit" class="w-full gradient-btn p-5 rounded-2xl font-bold text-lg uppercase flex items-center justify-center gap-3">
+                            <span>Processar Estratégia</span>
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Resultados (Ocultos inicialmente) -->
+        <section id="results-section" class="hidden mt-12 space-y-10 pb-20">
+            
+            <!-- Loading Overlay (Simulado) -->
+            <div id="loading" class="flex flex-col items-center justify-center p-20 glass-card rounded-3xl">
+                <div class="loader mb-4"></div>
+                <p class="text-purple-400 animate-pulse font-mono tracking-widest">ANALISANDO DADOS DO MERCADO...</p>
+            </div>
+
+            <div id="strategy-content" class="hidden animate-fade space-y-12">
+                
+                <!-- Card Cabeçalho de Resultado -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center p-8 glass-card rounded-3xl border-l-4 border-l-purple-500">
+                    <div>
+                        <h2 class="text-3xl font-bold" id="res-titulo">Relatório Estratégico</h2>
+                        <p class="text-zinc-400" id="res-subtitulo">Diagnóstico gerado para Media Buying de Alta Performance</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex gap-4">
+                        <button onclick="window.print()" class="p-3 bg-zinc-800 rounded-xl hover:bg-zinc-700">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel de Gráficos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-card p-6 rounded-3xl">
+                        <h3 class="text-sm font-bold uppercase mb-6 text-zinc-500">Distribuição de Orçamento</h3>
+                        <canvas id="budgetChart" height="250"></canvas>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl">
+                        <h3 class="text-sm font-bold uppercase mb-6 text-zinc-500">Funel de Conversão Estimado</h3>
+                        <canvas id="funnelChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Seções de Texto Geradas -->
+                <div id="secoes-estrategia" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Inserido via JS -->
+                </div>
+
+                <!-- Tabela de Otimização -->
+                <div class="glass-card p-8 rounded-3xl overflow-hidden">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="calendar" class="text-purple-500"></i> Cronograma de Otimização (7-14-30 Dias)
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-zinc-500 border-b border-zinc-800">
+                                <tr>
+                                    <th class="pb-4 px-2">Fase</th>
+                                    <th class="pb-4 px-2">Ação Principal</th>
+                                    <th class="pb-4 px-2">Métrica Chave (KPI)</th>
+                                    <th class="pb-4 px-2">Decisão de Escala</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="text-zinc-300">
+                                <!-- Inserido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Inicializar ícones
+        lucide.createIcons();
+
+        const form = document.getElementById('adsForm');
+        let budgetChartInstance = null;
+        let funnelChartInstance = null;
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Scroll para resultados
+            document.getElementById('setup-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            // Simular tempo de "IA"
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('strategy-content').classList.remove('hidden');
+                gerarEstrategia();
+            }, 2000);
+        });
+
+        function gerarEstrategia() {
+            const dados = {
+                produto: document.getElementById('produto').value,
+                preco: parseFloat(document.getElementById('preco').value),
+                publico: document.getElementById('publico').value,
+                objetivo: document.getElementById('objetivo').value,
+                orcamento: parseFloat(document.getElementById('orcamento').value),
+                experiencia: document.getElementById('experiencia').value,
+                canal: document.getElementById('canal').value,
+                problema: document.getElementById('problema').value
+            };
+
+            // 1. Lógica de Orçamento
+            const daily = (dados.orcamento / 30).toFixed(2);
+            const tofo = dados.orcamento * 0.7; // Topo de Funil
+            const mofo_bofo = dados.orcamento * 0.3; // Remarketing
+
+            // 2. Renderizar Gráficos
+            renderCharts(tofo, mofo_bofo);
+
+            // 3. Gerar Seções Detalhadas
+            const container = document.getElementById('secoes-estrategia');
+            container.innerHTML = '';
+
+            const secoes = [
+                {
+                    titulo: "Diagnóstico do Negócio",
+                    icon: "activity",
+                    cor: "text-blue-400",
+                    content: `Para um ticket de R$ ${dados.preco}, o ciclo de decisão é ${dados.preco > 500 ? 'moderado' : 'rápido'}. O orçamento diário de R$ ${daily} permite uma estrutura de teste ${dados.orcamento > 2000 ? 'robusta' : 'enxuta'}. A dificuldade relatada (${dados.problema}) será atacada via filtros de criativo e qualificação no funil.`
+                },
+                {
+                    titulo: "Estratégia Meta Ads",
+                    icon: "layers",
+                    cor: "text-purple-400",
+                    content: `<strong>Objetivo:</strong> ${dados.objetivo === 'lead' ? 'Conversão (Leads)' : 'Vendas Diretas'}.<br><strong>Configuração:</strong> Campanha CBO para escala ou ABO para testes de público. Recomendamos o uso de Janela de Atribuição de 7 dias após o clique.`
+                },
+                {
+                    titulo: "Público-Alvo (Segmentação)",
+                    icon: "users",
+                    cor: "text-green-400",
+                    content: `<strong>Frio 01:</strong> Broad (Aberto) - Deixe o algoritmo trabalhar.<br><strong>Frio 02:</strong> Interesses em competidores e comportamentos de compra.<br><strong>Warm:</strong> Remarketing de IG (30d), Site (60d) e VV (Vídeo View 50%).`
+                },
+                {
+                    titulo: "Estratégia de Criativos",
+                    icon: "clapperboard",
+                    cor: "text-orange-400",
+                    content: `Utilizaremos a metodologia <strong>AIDA</strong>. 3 variações: <br>1. UGC (Vídeo estilo depoimento)<br>2. Direto ao ponto (Estático com oferta)<br>3. Quebra de Objeção (Respondendo sobre ${dados.problema}).`
+                },
+                {
+                    titulo: "Configuração Técnica",
+                    icon: "settings",
+                    cor: "text-red-400",
+                    content: `Configurar API de Conversão (CAPI). Instalar Pixel em todos os eventos do funil. Limite de 3 a 5 criativos por conjunto para não fragmentar o aprendizado do algoritmo.`
+                },
+                {
+                    titulo: "Plano de Escala",
+                    icon: "trending-up",
+                    cor: "text-emerald-400",
+                    content: `Escala vertical: Aumentar 20% do orçamento a cada 48h em conjuntos vencedores. Escala horizontal: Criar Lookalikes (LAL) de compradores e testar novos ângulos de oferta.`
+                }
+            ];
+
+            secoes.forEach(s => {
+                container.innerHTML += `
+                    <div class="glass-card p-6 rounded-3xl border-t border-zinc-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i data-lucide="${s.icon}" class="${s.cor} w-5 h-5"></i>
+                            <h4 class="font-bold uppercase text-xs tracking-wider text-zinc-400">${s.titulo}</h4>
+                        </div>
+                        <p class="text-zinc-200 text-sm leading-relaxed">${s.content}</p>
+                    </div>
+                `;
+            });
+
+            // 4. Tabela de Otimização
+            const tableBody = document.getElementById('table-body');
+            const passos = [
+                ["Dia 0-3", "Fase de Aprendizado", "CPM e CTR", "Não mexer. Deixar o algoritmo estabilizar."],
+                ["Dia 7", "Primeira Otimização", "CPA (Custo por Ação)", "Pausar criativos com CTR < 1.0%."],
+                ["Dia 14", "Ajuste de Públicos", "ROAS / ROI", "Cortar públicos que não converteram e duplicar os melhores."],
+                ["Dia 30", "Análise de Safra", "LTV e CAC", "Definir o novo orçamento base para o próximo mês."]
+            ];
+
+            tableBody.innerHTML = passos.map(p => `
+                <tr class="border-b border-zinc-900 hover:bg-zinc-800/30 transition">
+                    <td class="py-4 px-2 font-bold text-purple-400">${p[0]}</td>
+                    <td class="py-4 px-2">${p[1]}</td>
+                    <td class="py-4 px-2 font-mono">${p[2]}</td>
+                    <td class="py-4 px-2 text-zinc-400 italic">${p[3]}</td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderCharts(tofo, mofo) {
+            const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+            const ctxFunnel = document.getElementById('funnelChart').getContext('2d');
+
+            if(budgetChartInstance) budgetChartInstance.destroy();
+            if(funnelChartInstance) funnelChartInstance.destroy();
+
+            budgetChartInstance = new Chart(ctxBudget, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Prospecção (Topo)', 'Remarketing (Fundo)'],
+                    datasets: [{
+                        data: [tofo, mofo],
+                        backgroundColor: ['#a855f7', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    plugins: { legend: { position: 'bottom', labels: { color: '#888' } } }
+                }
+            });
+
+            funnelChartInstance = new Chart(ctxFunnel, {
+                type: 'bar',
+                data: {
+                    labels: ['Impressões', 'Cliques', 'Leads/Checkout', 'Vendas'],
+                    datasets: [{
+                        label: 'Volume Estimado',
+                        data: [10000, 250, 40, 5],
+                        backgroundColor: 'rgba(168, 85, 247, 0.4)',
+                        borderColor: '#a855f7',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#666' } },
+                        y: { grid: { display: false }, ticks: { color: '#666' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
